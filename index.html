@@ -1,0 +1,1142 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Раскрашка-Развивашка</title>
+    <meta name="description" content="Детское образовательное приложение: реши задания по математике и русскому языку - открой раскраску!">
+    <meta property="og:title" content="Раскрашка-Развивашка">
+    <meta property="og:description" content="Решай примеры, учи русский язык и раскрашивай картинки! Для учеников 1-4 классов.">
+    <meta property="og:type" content="website">
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>&#127912;</text></svg>">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap');
+        :root {
+            --pink: #FF6B9D; --orange: #FFA552; --yellow: #FFD93D; --green: #6BCB77;
+            --blue: #4D96FF; --purple: #9B72CF; --red: #FF6B6B; --cyan: #54D4E4;
+            --bg: #FFF8F0; --card-shadow: 0 8px 32px rgba(0,0,0,0.08); --radius: 20px;
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Nunito', sans-serif; background: var(--bg); min-height: 100vh; overflow-x: hidden; }
+
+        .bg-shapes { position: fixed; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; z-index: 0; overflow: hidden; }
+        .bg-shapes span { position: absolute; display: block; border-radius: 50%; opacity: 0.08; animation: floatShape 20s infinite ease-in-out; }
+        .bg-shapes span:nth-child(1) { width: 200px; height: 200px; background: var(--pink); top: 10%; left: 5%; }
+        .bg-shapes span:nth-child(2) { width: 150px; height: 150px; background: var(--blue); top: 60%; left: 80%; animation-delay: -5s; }
+        .bg-shapes span:nth-child(3) { width: 180px; height: 180px; background: var(--yellow); top: 80%; left: 20%; animation-delay: -10s; }
+        .bg-shapes span:nth-child(4) { width: 120px; height: 120px; background: var(--green); top: 20%; left: 70%; animation-delay: -15s; }
+        .bg-shapes span:nth-child(5) { width: 160px; height: 160px; background: var(--purple); top: 50%; left: 40%; animation-delay: -8s; }
+        @keyframes floatShape { 0%,100%{transform:translate(0,0) rotate(0)} 25%{transform:translate(30px,-30px) rotate(90deg)} 50%{transform:translate(-20px,20px) rotate(180deg)} 75%{transform:translate(20px,30px) rotate(270deg)} }
+
+        .header { background: linear-gradient(135deg, var(--pink), var(--purple), var(--blue)); padding: 16px 24px; display: flex; align-items: center; justify-content: space-between; position: sticky; top: 0; z-index: 100; box-shadow: 0 4px 20px rgba(0,0,0,0.15); }
+        .header-logo { font-size: 28px; font-weight: 900; color: white; text-shadow: 2px 2px 4px rgba(0,0,0,0.2); cursor: pointer; }
+        .header-nav { display: flex; gap: 8px; flex-wrap: wrap; }
+        .header-btn { background: rgba(255,255,255,0.2); border: 2px solid rgba(255,255,255,0.4); color: white; padding: 8px 18px; border-radius: 30px; font-family: 'Nunito',sans-serif; font-weight: 700; font-size: 14px; cursor: pointer; transition: all 0.3s; }
+        .header-btn:hover, .header-btn.active { background: white; color: var(--purple); border-color: white; transform: scale(1.05); }
+
+        .page { display: none; position: relative; z-index: 1; padding: 24px; max-width: 900px; margin: 0 auto; }
+        .page.active { display: block; animation: fadeIn 0.4s ease; }
+        @keyframes fadeIn { from{opacity:0;transform:translateY(20px)} to{opacity:1;transform:translateY(0)} }
+
+        .welcome-card { background: white; border-radius: var(--radius); padding: 48px 40px; text-align: center; box-shadow: var(--card-shadow); max-width: 520px; margin: 40px auto; }
+        .welcome-card h1 { font-size: 36px; font-weight: 900; background: linear-gradient(135deg, var(--pink), var(--purple)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; margin-bottom: 8px; }
+        .welcome-card p { color: #888; font-size: 16px; margin-bottom: 32px; }
+        .form-group { margin-bottom: 20px; text-align: left; }
+        .form-group label { display: block; font-weight: 700; color: #555; margin-bottom: 8px; font-size: 15px; }
+        .form-group input, .form-group select { width: 100%; padding: 14px 18px; border: 3px solid #eee; border-radius: 14px; font-family: 'Nunito',sans-serif; font-size: 16px; font-weight: 600; transition: border-color 0.3s; outline: none; background: #FAFAFA; }
+        .form-group input:focus, .form-group select:focus { border-color: var(--purple); background: white; }
+        .avatar-picker { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; margin-top: 8px; }
+        .avatar-option { width: 58px; height: 58px; border-radius: 50%; border: 4px solid #eee; display: flex; align-items: center; justify-content: center; font-size: 28px; cursor: pointer; transition: all 0.3s; background: #FAFAFA; }
+        .avatar-option:hover { transform: scale(1.1); border-color: var(--blue); }
+        .avatar-option.selected { border-color: var(--purple); background: #F0E6FF; transform: scale(1.15); }
+
+        .btn-primary { background: linear-gradient(135deg, var(--pink), var(--purple)); color: white; border: none; padding: 16px 48px; border-radius: 30px; font-family: 'Nunito',sans-serif; font-size: 18px; font-weight: 800; cursor: pointer; transition: all 0.3s; box-shadow: 0 6px 20px rgba(155,114,207,0.4); margin-top: 16px; }
+        .btn-primary:hover { transform: translateY(-3px) scale(1.03); box-shadow: 0 10px 30px rgba(155,114,207,0.5); }
+
+        .dashboard-header { display: flex; align-items: center; gap: 20px; background: white; border-radius: var(--radius); padding: 24px 32px; box-shadow: var(--card-shadow); margin-bottom: 24px; }
+        .dash-avatar { width: 72px; height: 72px; border-radius: 50%; background: linear-gradient(135deg, var(--yellow), var(--orange)); display: flex; align-items: center; justify-content: center; font-size: 36px; box-shadow: 0 4px 12px rgba(255,165,82,0.3); }
+        .dash-info h2 { font-size: 24px; font-weight: 800; color: #333; }
+        .dash-info p { color: #999; font-weight: 600; }
+        .dash-stats { margin-left: auto; display: flex; gap: 24px; }
+        .stat-item { text-align: center; }
+        .stat-value { font-size: 28px; font-weight: 900; color: var(--purple); }
+        .stat-label { font-size: 12px; color: #aaa; font-weight: 700; text-transform: uppercase; }
+
+        .dash-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+        .dash-card { background: white; border-radius: var(--radius); padding: 28px; box-shadow: var(--card-shadow); cursor: pointer; transition: all 0.3s; position: relative; overflow: hidden; }
+        .dash-card::before { content: ''; position: absolute; top: 0; left: 0; width: 100%; height: 6px; }
+        .dash-card:hover { transform: translateY(-5px); box-shadow: 0 12px 40px rgba(0,0,0,0.12); }
+        .dash-card.math::before { background: linear-gradient(90deg, var(--blue), var(--cyan)); }
+        .dash-card.russian::before { background: linear-gradient(90deg, var(--green), var(--yellow)); }
+        .dash-card.coloring::before { background: linear-gradient(90deg, var(--pink), var(--orange)); }
+        .dash-card.profile::before { background: linear-gradient(90deg, var(--purple), var(--pink)); }
+        .dash-card-icon { font-size: 48px; margin-bottom: 12px; }
+        .dash-card h3 { font-size: 20px; font-weight: 800; color: #333; margin-bottom: 4px; }
+        .dash-card p { color: #aaa; font-size: 14px; font-weight: 600; }
+        .dash-card .card-badge { position: absolute; top: 16px; right: 16px; background: var(--yellow); color: #333; padding: 4px 12px; border-radius: 20px; font-size: 12px; font-weight: 800; }
+
+        .exercise-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px; }
+        .exercise-top h2 { font-size: 28px; font-weight: 900; color: #333; }
+        .progress-dots { display: flex; gap: 10px; }
+        .progress-dot { width: 40px; height: 40px; border-radius: 50%; background: #eee; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 16px; color: #ccc; transition: all 0.3s; }
+        .progress-dot.done { background: var(--green); color: white; box-shadow: 0 4px 12px rgba(107,203,119,0.4); }
+        .progress-dot.current { background: var(--blue); color: white; animation: pulse 1.5s infinite; box-shadow: 0 4px 12px rgba(77,150,255,0.4); }
+        @keyframes pulse { 0%,100%{transform:scale(1)} 50%{transform:scale(1.15)} }
+
+        .exercise-card { background: white; border-radius: var(--radius); padding: 48px; box-shadow: var(--card-shadow); text-align: center; }
+        .exercise-problem { font-size: 52px; font-weight: 900; color: #333; margin-bottom: 32px; min-height: 80px; display: flex; align-items: center; justify-content: center; }
+        .russian-card-content { margin-bottom: 24px; }
+        .russian-card-content .question-text { font-size: 22px; font-weight: 700; color: #555; margin-bottom: 8px; }
+        .russian-card-content .word-display { font-size: 42px; font-weight: 900; color: #333; letter-spacing: 4px; }
+        .word-display .gap { display: inline-block; width: 40px; border-bottom: 4px dashed var(--green); margin: 0 2px; vertical-align: middle; }
+
+        .answer-options { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; max-width: 400px; margin: 0 auto; }
+        .answer-btn { padding: 18px 24px; border: 3px solid #eee; border-radius: 16px; background: white; font-family: 'Nunito',sans-serif; font-size: 24px; font-weight: 800; color: #333; cursor: pointer; transition: all 0.2s; }
+        .answer-btn:hover { border-color: var(--blue); background: #F0F7FF; transform: scale(1.05); }
+        .answer-btn.correct { border-color: var(--green); background: #E8F8EA; color: var(--green); animation: correctPop 0.5s ease; }
+        .answer-btn.incorrect { border-color: var(--red); background: #FFEBEB; color: var(--red); animation: shake 0.4s ease; }
+        @keyframes correctPop { 0%{transform:scale(1)} 50%{transform:scale(1.15)} 100%{transform:scale(1)} }
+        @keyframes shake { 0%,100%{transform:translateX(0)} 25%{transform:translateX(-8px)} 75%{transform:translateX(8px)} }
+
+        .exercise-feedback { margin-top: 24px; font-size: 24px; font-weight: 800; min-height: 40px; }
+        .feedback-correct { color: var(--green); }
+        .feedback-wrong { color: var(--red); }
+
+        .reward-screen { text-align: center; padding: 40px; }
+        .reward-screen h2 { font-size: 36px; font-weight: 900; color: var(--green); margin-bottom: 12px; }
+        .reward-screen p { font-size: 18px; color: #888; margin-bottom: 24px; }
+        .reward-stars { font-size: 56px; margin-bottom: 24px; animation: starBounce 1s ease; }
+        @keyframes starBounce { 0%{transform:scale(0);opacity:0} 50%{transform:scale(1.3)} 100%{transform:scale(1);opacity:1} }
+        .reward-btn { background: linear-gradient(135deg, var(--orange), var(--pink)); color: white; border: none; padding: 18px 40px; border-radius: 30px; font-family: 'Nunito',sans-serif; font-size: 20px; font-weight: 800; cursor: pointer; transition: all 0.3s; box-shadow: 0 6px 20px rgba(255,107,107,0.3); }
+        .reward-btn:hover { transform: translateY(-3px) scale(1.05); }
+
+        .coloring-container { background: white; border-radius: var(--radius); padding: 32px; box-shadow: var(--card-shadow); }
+        .coloring-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; flex-wrap: wrap; gap: 10px; }
+        .coloring-header h2 { font-size: 24px; font-weight: 900; color: #333; }
+        .coloring-picker-wrap { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+        .coloring-picker-wrap label { font-weight: 700; color: #888; font-size: 14px; }
+        .coloring-picker-wrap select { padding: 8px 14px; border-radius: 12px; border: 2px solid #eee; font-family: 'Nunito',sans-serif; font-weight: 700; font-size: 14px; }
+        .color-palette { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; margin-bottom: 20px; }
+        .color-swatch { width: 44px; height: 44px; border-radius: 50%; cursor: pointer; border: 4px solid transparent; transition: all 0.2s; box-shadow: 0 2px 8px rgba(0,0,0,0.1); }
+        .color-swatch:hover { transform: scale(1.2); }
+        .color-swatch.active { border-color: #333; transform: scale(1.25); box-shadow: 0 4px 12px rgba(0,0,0,0.2); }
+        .coloring-svg-wrap { display: flex; justify-content: center; margin-bottom: 20px; }
+        .coloring-svg-wrap svg { max-width: 100%; height: auto; filter: drop-shadow(0 4px 12px rgba(0,0,0,0.08)); }
+        .coloring-svg-wrap svg .cs { cursor: pointer; transition: fill 0.2s; stroke: #333; stroke-width: 2; }
+        .coloring-svg-wrap svg .cs:hover { opacity: 0.85; }
+        .coloring-actions { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+        .coloring-actions button { padding: 12px 28px; border-radius: 30px; border: none; font-family: 'Nunito',sans-serif; font-weight: 700; font-size: 15px; cursor: pointer; transition: all 0.3s; }
+        .btn-reset { background: #eee; color: #888; }
+        .btn-reset:hover { background: #ddd; }
+        .btn-save { background: linear-gradient(135deg, var(--green), var(--cyan)); color: white; box-shadow: 0 4px 12px rgba(107,203,119,0.3); }
+        .btn-save:hover { transform: translateY(-2px); }
+
+        .coloring-locked { text-align: center; padding: 60px 20px; }
+        .coloring-locked .lock-icon { font-size: 72px; margin-bottom: 16px; opacity: 0.3; }
+        .coloring-locked h3 { font-size: 24px; font-weight: 800; color: #bbb; margin-bottom: 8px; }
+        .coloring-locked p { color: #ccc; font-size: 16px; margin-bottom: 24px; }
+
+        .profile-section { background: white; border-radius: var(--radius); padding: 28px; box-shadow: var(--card-shadow); margin-bottom: 20px; }
+        .profile-section h3 { font-size: 20px; font-weight: 800; color: #333; margin-bottom: 16px; }
+        .progress-bar-wrap { background: #f0f0f0; border-radius: 12px; height: 20px; overflow: hidden; margin-bottom: 8px; }
+        .progress-bar-fill { height: 100%; border-radius: 12px; transition: width 0.8s ease; }
+        .progress-bar-fill.math-bar { background: linear-gradient(90deg, var(--blue), var(--cyan)); }
+        .progress-bar-fill.russian-bar { background: linear-gradient(90deg, var(--green), var(--yellow)); }
+        .progress-label { display: flex; justify-content: space-between; font-size: 14px; font-weight: 700; color: #888; margin-bottom: 16px; }
+        .level-badge { display: inline-block; padding: 6px 16px; border-radius: 20px; font-size: 14px; font-weight: 800; color: white; }
+        .level-1 { background: linear-gradient(135deg, var(--green), #8FE388); }
+        .level-2 { background: linear-gradient(135deg, var(--blue), var(--cyan)); }
+        .level-3 { background: linear-gradient(135deg, var(--orange), var(--yellow)); }
+        .level-4 { background: linear-gradient(135deg, var(--pink), var(--red)); }
+        .level-5 { background: linear-gradient(135deg, var(--purple), var(--pink)); }
+        .history-list { list-style: none; }
+        .history-item { display: flex; align-items: center; gap: 12px; padding: 12px 0; border-bottom: 1px solid #f0f0f0; }
+        .history-item:last-child { border-bottom: none; }
+        .history-icon { width: 40px; height: 40px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 20px; }
+        .history-icon.math-icon { background: #E8F4FF; }
+        .history-icon.russian-icon { background: #E8F8EA; }
+        .history-icon.coloring-icon { background: #FFF0E8; }
+        .history-text { flex: 1; }
+        .history-text strong { display: block; color: #333; font-size: 15px; }
+        .history-text span { color: #aaa; font-size: 13px; }
+        .history-result { font-weight: 800; font-size: 15px; }
+        .history-result.good { color: var(--green); }
+        .history-result.ok { color: var(--orange); }
+        .gallery-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+        .gallery-item { background: #FAFAFA; border-radius: 12px; padding: 12px; text-align: center; border: 2px solid #eee; }
+        .gallery-item svg { max-width: 100%; height: auto; }
+
+        /* Share */
+        .share-section { background: linear-gradient(135deg, #FFF0E8, #F0E6FF); border-radius: var(--radius); padding: 28px; box-shadow: var(--card-shadow); margin-bottom: 20px; text-align: center; }
+        .share-section h3 { font-size: 20px; font-weight: 800; color: #333; margin-bottom: 16px; }
+        .share-buttons { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+        .share-btn { display: inline-flex; align-items: center; gap: 8px; padding: 12px 24px; border-radius: 30px; border: none; font-family: 'Nunito',sans-serif; font-weight: 700; font-size: 15px; cursor: pointer; color: white; transition: all 0.3s; text-decoration: none; }
+        .share-btn:hover { transform: translateY(-2px) scale(1.05); }
+        .share-btn.vk { background: #4C75A3; }
+        .share-btn.tg { background: #0088CC; }
+        .share-btn.wa { background: #25D366; }
+        .share-btn.copy-link { background: linear-gradient(135deg, var(--purple), var(--pink)); }
+
+        /* Author */
+        .author-footer { text-align: center; padding: 20px; margin-top: 20px; color: #bbb; font-size: 14px; font-weight: 700; }
+        .author-footer .author-name { color: var(--purple); font-size: 16px; font-weight: 800; }
+
+        .confetti-container { position: fixed; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; z-index: 1000; }
+        .confetti-piece { position: absolute; width: 12px; height: 12px; top: -20px; animation: confettiFall 3s ease-in forwards; }
+        @keyframes confettiFall { 0%{transform:translateY(0) rotate(0);opacity:1} 100%{transform:translateY(100vh) rotate(720deg);opacity:0} }
+
+        @media (max-width: 640px) {
+            .header { padding: 12px 16px; flex-wrap: wrap; gap: 8px; }
+            .header-logo { font-size: 20px; }
+            .header-btn { padding: 6px 12px; font-size: 12px; }
+            .page { padding: 16px; }
+            .dash-grid { grid-template-columns: 1fr; }
+            .dashboard-header { flex-wrap: wrap; }
+            .dash-stats { margin-left: 0; width: 100%; justify-content: space-around; margin-top: 12px; }
+            .exercise-problem { font-size: 36px; }
+            .exercise-card { padding: 28px 20px; }
+            .welcome-card { padding: 32px 24px; margin: 20px auto; }
+            .gallery-grid { grid-template-columns: repeat(2, 1fr); }
+        }
+    </style>
+</head>
+<body>
+<div class="bg-shapes"><span></span><span></span><span></span><span></span><span></span></div>
+
+<div class="header" id="mainHeader" style="display:none;">
+    <div class="header-logo" onclick="showPage('dashboard')">Раскрашка-Развивашка</div>
+    <div class="header-nav">
+        <button class="header-btn" onclick="showPage('dashboard')" data-page="dashboard">Главная</button>
+        <button class="header-btn" onclick="showPage('math')" data-page="math">Математика</button>
+        <button class="header-btn" onclick="showPage('russian')" data-page="russian">Русский</button>
+        <button class="header-btn" onclick="showPage('coloring')" data-page="coloring">Раскраска</button>
+        <button class="header-btn" onclick="showPage('profile')" data-page="profile">Профиль</button>
+    </div>
+</div>
+
+<!-- WELCOME -->
+<div class="page active" id="page-welcome">
+    <div class="welcome-card">
+        <h1>Раскрашка-Развивашка</h1>
+        <p>Учись и раскрашивай! Реши задания — открой раскраску</p>
+        <div class="form-group">
+            <label>Как тебя зовут?</label>
+            <input type="text" id="inputName" placeholder="Введи своё имя" maxlength="20">
+        </div>
+        <div class="form-group">
+            <label>В каком ты классе?</label>
+            <select id="inputGrade">
+                <option value="1">1 класс</option>
+                <option value="2">2 класс</option>
+                <option value="3">3 класс</option>
+                <option value="4">4 класс</option>
+            </select>
+        </div>
+        <div class="form-group">
+            <label>Выбери аватарку:</label>
+            <div class="avatar-picker" id="avatarPicker"></div>
+        </div>
+        <button class="btn-primary" onclick="startApp()">Начать!</button>
+        <div class="author-footer">
+            Автор: <span class="author-name">Эзыкьян Амелия, 2 «Г»</span>
+        </div>
+    </div>
+</div>
+
+<!-- DASHBOARD -->
+<div class="page" id="page-dashboard">
+    <div class="dashboard-header">
+        <div class="dash-avatar" id="dashAvatar"></div>
+        <div class="dash-info">
+            <h2 id="dashName">Ученик</h2>
+            <p id="dashGrade">1 класс</p>
+        </div>
+        <div class="dash-stats">
+            <div class="stat-item"><div class="stat-value" id="statSolved">0</div><div class="stat-label">Решено</div></div>
+            <div class="stat-item"><div class="stat-value" id="statColored">0</div><div class="stat-label">Раскрасок</div></div>
+            <div class="stat-item"><div class="stat-value" id="statLevel">1</div><div class="stat-label">Уровень</div></div>
+        </div>
+    </div>
+    <div class="dash-grid">
+        <div class="dash-card math" onclick="showPage('math')">
+            <div class="dash-card-icon">&#128290;</div><h3>Математика</h3><p>Реши 5 примеров</p>
+            <div class="card-badge" id="mathBadge">0 / 5</div>
+        </div>
+        <div class="dash-card russian" onclick="showPage('russian')">
+            <div class="dash-card-icon">&#128218;</div><h3>Русский язык</h3><p>Ответь на 5 карточек</p>
+            <div class="card-badge" id="russianBadge">0 / 5</div>
+        </div>
+        <div class="dash-card coloring" onclick="showPage('coloring')">
+            <div class="dash-card-icon">&#127912;</div><h3>Раскраска</h3>
+            <p id="coloringStatus">Реши задания, чтобы открыть!</p>
+        </div>
+        <div class="dash-card profile" onclick="showPage('profile')">
+            <div class="dash-card-icon">&#128202;</div><h3>Мой прогресс</h3><p>Посмотри свои достижения</p>
+        </div>
+    </div>
+    <div class="author-footer">Автор: <span class="author-name">Эзыкьян Амелия, 2 «Г»</span></div>
+</div>
+
+<!-- MATH -->
+<div class="page" id="page-math">
+    <div class="exercise-top"><h2>&#128290; Математика</h2><div class="progress-dots" id="mathDots"></div></div>
+    <div id="mathContent"></div>
+</div>
+
+<!-- RUSSIAN -->
+<div class="page" id="page-russian">
+    <div class="exercise-top"><h2>&#128218; Русский язык</h2><div class="progress-dots" id="russianDots"></div></div>
+    <div id="russianContent"></div>
+</div>
+
+<!-- COLORING -->
+<div class="page" id="page-coloring">
+    <div id="coloringContent"></div>
+</div>
+
+<!-- PROFILE -->
+<div class="page" id="page-profile">
+    <div id="profileContent"></div>
+</div>
+
+<div class="confetti-container" id="confettiContainer"></div>
+
+<script>
+// ============ STATE ============
+let state = {
+    name:'', grade:1, avatar:'girl1',
+    mathSolved:0, russianSolved:0,
+    mathCorrectSession:0, russianCorrectSession:0,
+    totalMathSolved:0, totalRussianSolved:0,
+    totalColorings:0, level:1,
+    currentMathProblem:0, currentRussianCard:0,
+    mathProblems:[], russianCards:[],
+    mathUnlocked:false, russianUnlocked:false,
+    history:[], savedColorings:[],
+    difficultyMath:1, difficultyRussian:1,
+    selectedColoringIdx: -1
+};
+
+const avatars = [
+    {id:'girl1',emoji:'\u{1F467}',label:'Девочка'},
+    {id:'girl2',emoji:'\u{1F478}',label:'Принцесса'},
+    {id:'girl3',emoji:'\u{1F9DA}',label:'Фея'},
+    {id:'girl4',emoji:'\u{1F485}',label:'Модница'},
+    {id:'boy1',emoji:'\u{1F466}',label:'Мальчик'},
+    {id:'boy2',emoji:'\u{1F9B8}',label:'Супергерой'},
+    {id:'boy3',emoji:'\u{1F977}',label:'Ниндзя'},
+    {id:'boy4',emoji:'\u{1F468}\u{200D}\u{1F680}',label:'Космонавт'},
+    {id:'cat',emoji:'\u{1F431}',label:'Котик'},
+    {id:'dog',emoji:'\u{1F436}',label:'Пёсик'},
+    {id:'bunny',emoji:'\u{1F430}',label:'Зайка'},
+    {id:'bear',emoji:'\u{1F43B}',label:'Мишка'},
+    {id:'fox',emoji:'\u{1F98A}',label:'Лисичка'},
+    {id:'unicorn',emoji:'\u{1F984}',label:'Единорог'},
+    {id:'panda',emoji:'\u{1F43C}',label:'Панда'},
+    {id:'owl',emoji:'\u{1F989}',label:'Совушка'},
+];
+
+function getAvatarEmoji(id) {
+    const a = avatars.find(x => x.id === id);
+    return a ? a.emoji : '\u{1F466}';
+}
+
+// Render avatar picker
+function renderAvatarPicker() {
+    const el = document.getElementById('avatarPicker');
+    el.innerHTML = avatars.map(a =>
+        `<div class="avatar-option ${a.id===state.avatar?'selected':''}" data-avatar="${a.id}" onclick="selectAvatar(this)" title="${a.label}">${a.emoji}</div>`
+    ).join('');
+}
+renderAvatarPicker();
+
+function selectAvatar(el) {
+    document.querySelectorAll('.avatar-option').forEach(a => a.classList.remove('selected'));
+    el.classList.add('selected');
+    state.avatar = el.dataset.avatar;
+}
+
+// ============ INIT ============
+function loadState() {
+    const saved = localStorage.getItem('raskrashka_state');
+    if (saved) {
+        state = { ...state, ...JSON.parse(saved) };
+        document.getElementById('mainHeader').style.display = 'flex';
+        showPage('dashboard');
+    }
+}
+function saveState() {
+    localStorage.setItem('raskrashka_state', JSON.stringify(state));
+}
+function startApp() {
+    const name = document.getElementById('inputName').value.trim();
+    if (!name) { document.getElementById('inputName').style.borderColor='#FF6B6B'; return; }
+    state.name = name;
+    state.grade = parseInt(document.getElementById('inputGrade').value);
+    state.mathCorrectSession=0; state.russianCorrectSession=0;
+    state.currentMathProblem=0; state.currentRussianCard=0;
+    state.mathUnlocked=false; state.russianUnlocked=false;
+    saveState();
+    document.getElementById('mainHeader').style.display = 'flex';
+    showPage('dashboard');
+}
+function showPage(page) {
+    document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+    document.querySelectorAll('.header-btn').forEach(b => b.classList.remove('active'));
+    const btn = document.querySelector(`.header-btn[data-page="${page}"]`);
+    if (btn) btn.classList.add('active');
+    document.getElementById('page-'+page).classList.add('active');
+    if (page==='dashboard') renderDashboard();
+    else if (page==='math') initMath();
+    else if (page==='russian') initRussian();
+    else if (page==='coloring') renderColoring();
+    else if (page==='profile') renderProfile();
+}
+
+// ============ DASHBOARD ============
+function renderDashboard() {
+    document.getElementById('dashAvatar').textContent = getAvatarEmoji(state.avatar);
+    document.getElementById('dashName').textContent = state.name;
+    document.getElementById('dashGrade').textContent = state.grade+' класс';
+    document.getElementById('statSolved').textContent = state.totalMathSolved+state.totalRussianSolved;
+    document.getElementById('statColored').textContent = state.totalColorings;
+    state.level = Math.min(10, Math.max(1, Math.floor((state.totalMathSolved+state.totalRussianSolved)/10)+1));
+    document.getElementById('statLevel').textContent = state.level;
+    document.getElementById('mathBadge').textContent = state.mathCorrectSession+' / 5';
+    document.getElementById('russianBadge').textContent = state.russianCorrectSession+' / 5';
+    const bothDone = state.mathUnlocked && state.russianUnlocked;
+    document.getElementById('coloringStatus').textContent = bothDone ? 'Раскраска открыта!' : 'Реши задания, чтобы открыть!';
+    saveState();
+}
+
+// ============ MATH ============
+function rand(a,b){return Math.floor(Math.random()*(b-a+1))+a;}
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=rand(0,i);[a[i],a[j]]=[a[j],a[i]];}return a;}
+function genOptions(correct,minV,maxV){
+    const opts=new Set([correct]);
+    let tries=0;
+    while(opts.size<4&&tries<50){
+        tries++;
+        let w=correct+(Math.random()<0.5?1:-1)*rand(1,Math.max(3,Math.abs(Math.floor(correct*0.25))));
+        if(w<minV)w=correct+rand(1,5);
+        if(w===correct)w=correct+rand(1,3);
+        opts.add(w);
+    }
+    while(opts.size<4) opts.add(correct+opts.size);
+    return shuffle([...opts]);
+}
+
+function generateMathProblems(){
+    const p=[];
+    for(let i=0;i<5;i++){
+        const g=state.grade, d=state.difficultyMath;
+        if(g===1) p.push(genMath1(d));
+        else if(g===2) p.push(genMath2(d));
+        else if(g===3) p.push(genMath3(d));
+        else p.push(genMath4(d));
+    }
+    return p;
+}
+
+function genMath1(d){
+    const mx=d<=2?10:20;
+    if(Math.random()<0.3&&d>=2){
+        // сравнение
+        const a=rand(1,mx),b=rand(1,mx);
+        const ans=a>b?'>':a<b?'<':'=';
+        return{text:`${a} ? ${b}`,answer:ans,options:shuffle(['>','<','=','+']),isCompare:true};
+    }
+    const a=rand(1,mx),b=rand(1,Math.min(mx,a));
+    if(Math.random()<0.5){
+        return{text:`${a} + ${b} = ?`,answer:a+b,options:genOptions(a+b,0,mx*2)};
+    } else {
+        return{text:`${a} - ${b} = ?`,answer:a-b,options:genOptions(a-b,0,mx)};
+    }
+}
+function genMath2(d){
+    const r=Math.random();
+    if(d>=2&&r<0.3){
+        const a=rand(2,5),b=rand(2,5);
+        return{text:`${a} \u00d7 ${b} = ?`,answer:a*b,options:genOptions(a*b,1,30)};
+    }
+    if(r<0.5){
+        const mx=d<=2?50:100;const a=rand(10,mx),b=rand(1,30);
+        return{text:`${a} + ${b} = ?`,answer:a+b,options:genOptions(a+b,10,mx+30)};
+    }
+    if(r<0.7){
+        const mx=d<=2?50:100;const a=rand(10,mx),b=rand(1,Math.min(a,30));
+        return{text:`${a} - ${b} = ?`,answer:a-b,options:genOptions(a-b,0,mx)};
+    }
+    // задачи на сравнение
+    const a=rand(10,50),b=rand(10,50);
+    const ans=a>b?'>':a<b?'<':'=';
+    return{text:`${a} ? ${b}`,answer:ans,options:shuffle(['>','<','=','+']),isCompare:true};
+}
+function genMath3(d){
+    const r=Math.random();
+    if(r<0.3){const a=rand(2,9),b=rand(2,9);return{text:`${a} \u00d7 ${b} = ?`,answer:a*b,options:genOptions(a*b,2,90)};}
+    if(r<0.55){const b=rand(2,9),ans=rand(2,9),a=b*ans;return{text:`${a} \u00f7 ${b} = ?`,answer:ans,options:genOptions(ans,1,15)};}
+    if(r<0.7){
+        const mx=d<=2?200:500;const a=rand(50,mx),b=rand(10,100);
+        return Math.random()<0.5?{text:`${a}+${b}=?`,answer:a+b,options:genOptions(a+b,50,mx+100)}
+        :(()=>{const big=Math.max(a,b),sm=Math.min(a,b);return{text:`${big}-${sm}=?`,answer:big-sm,options:genOptions(big-sm,0,mx)};})();
+    }
+    // уравнения: x + a = b
+    const ans=rand(2,20),a=rand(1,15),b=ans+a;
+    return{text:`x + ${a} = ${b}`,answer:ans,options:genOptions(ans,1,30)};
+}
+function genMath4(d){
+    const r=Math.random();
+    if(r<0.25){const a=rand(10,99),b=rand(2,9);return{text:`${a} \u00d7 ${b} = ?`,answer:a*b,options:genOptions(a*b,20,999)};}
+    if(r<0.45){const b=rand(2,9),ans=rand(10,50),a=b*ans;return{text:`${a} \u00f7 ${b} = ?`,answer:ans,options:genOptions(ans,5,60)};}
+    if(r<0.6){
+        const mx=d<=2?500:1000;const a=rand(100,mx),b=rand(50,500);
+        return Math.random()<0.5?{text:`${a}+${b}=?`,answer:a+b,options:genOptions(a+b,100,mx+500)}
+        :(()=>{const big=Math.max(a,b),sm=Math.min(a,b);return{text:`${big}-${sm}=?`,answer:big-sm,options:genOptions(big-sm,0,mx)};})();
+    }
+    if(r<0.75){
+        // порядок действий
+        const a=rand(2,5),b=rand(2,5),c=rand(1,10);
+        const ans=a*b+c;
+        return{text:`${a} \u00d7 ${b} + ${c} = ?`,answer:ans,options:genOptions(ans,5,50)};
+    }
+    // уравнения
+    const ans=rand(5,30),a=rand(2,9),b=ans*a;
+    return{text:`x \u00d7 ${a} = ${b}`,answer:ans,options:genOptions(ans,2,40)};
+}
+
+function initMath(){
+    if(state.mathUnlocked){renderMathComplete();return;}
+    state.mathProblems=generateMathProblems();
+    state.currentMathProblem=0;state.mathCorrectSession=0;
+    renderMathProblem();
+}
+function renderDots(prefix,current,total){
+    let h='';for(let i=0;i<total;i++){
+        let c=i<current?'done':i===current?'current':'';
+        h+=`<div class="progress-dot ${c}">${i+1}</div>`;
+    }
+    document.getElementById(prefix+'Dots').innerHTML=h;
+}
+function renderMathProblem(){
+    if(state.currentMathProblem>=5){mathDone();return;}
+    renderDots('math',state.currentMathProblem,5);
+    const p=state.mathProblems[state.currentMathProblem];
+    const opts=p.options.map(o=>{
+        const val=typeof o==='string'?`'${o}'`:o;
+        const display=o;
+        return `<button class="answer-btn" onclick="checkMath(this,${val},${typeof p.answer==='string'?`'${p.answer}'`:p.answer})">${display}</button>`;
+    }).join('');
+    document.getElementById('mathContent').innerHTML=`
+        <div class="exercise-card">
+            <div class="exercise-problem">${p.text}</div>
+            <div class="answer-options">${opts}</div>
+            <div class="exercise-feedback" id="mathFB"></div>
+        </div>`;
+}
+function checkMath(btn,sel,cor){
+    if(btn.parentElement.querySelector('.correct,.incorrect'))return;
+    const btns=btn.parentElement.querySelectorAll('.answer-btn');
+    if(sel===cor){
+        btn.classList.add('correct');
+        document.getElementById('mathFB').innerHTML='<span class="feedback-correct">Правильно!</span>';
+        state.mathCorrectSession++;state.totalMathSolved++;
+    } else {
+        btn.classList.add('incorrect');
+        btns.forEach(b=>{
+            const v=typeof cor==='string'?cor:cor.toString();
+            if(b.textContent===v)b.classList.add('correct');
+        });
+        document.getElementById('mathFB').innerHTML='<span class="feedback-wrong">Ответ: '+cor+'</span>';
+    }
+    btns.forEach(b=>b.style.pointerEvents='none');
+    state.currentMathProblem++;saveState();
+    setTimeout(()=>renderMathProblem(),1200);
+}
+function mathDone(){
+    state.mathUnlocked=true;
+    state.difficultyMath=Math.min(5,state.difficultyMath+(state.mathCorrectSession>=4?1:0));
+    addHistory('math',state.mathCorrectSession);saveState();
+    renderMathComplete();
+}
+function renderMathComplete(){
+    renderDots('math',5,5);
+    const s=state.mathCorrectSession;
+    const stars=s>=5?'\u2B50\u2B50\u2B50':s>=3?'\u2B50\u2B50':'\u2B50';
+    document.getElementById('mathContent').innerHTML=`
+        <div class="reward-screen">
+            <div class="reward-stars">${stars}</div>
+            <h2>${s>=4?'Отлично!':s>=3?'Хорошо!':'Неплохо!'}</h2>
+            <p>${s} из 5 правильно!</p>
+            <button class="reward-btn" onclick="showPage('${state.russianUnlocked?'coloring':'russian'}')">${state.russianUnlocked?'К раскраске!':'К русскому!'}</button>
+        </div>`;
+    if(s>=4)spawnConfetti();
+}
+
+// ============ RUSSIAN ============
+const russianDB = {
+1: [
+    {q:'Вставь букву',word:'М_шка',answer:'а',options:['а','о','у','и'],hint:'мАшина'},
+    {q:'Вставь букву',word:'К_т',answer:'о',options:['о','а','у','е'],hint:'кОтик'},
+    {q:'Вставь букву',word:'С_бака',answer:'о',options:['о','а','у','и'],hint:'словарное'},
+    {q:'Вставь букву',word:'Р_ка',answer:'у',options:['у','о','а','и'],hint:'рУчка'},
+    {q:'Вставь букву',word:'Д_м',answer:'о',options:['о','а','у','и'],hint:'дОмик'},
+    {q:'Вставь букву',word:'Л_са',answer:'и',options:['и','е','а','о'],hint:'лИсы'},
+    {q:'Вставь букву',word:'З_ма',answer:'и',options:['и','е','а','о'],hint:'зИмний'},
+    {q:'Вставь букву',word:'В_да',answer:'о',options:['о','а','у','и'],hint:'вОды'},
+    {q:'Вставь букву',word:'Тр_ва',answer:'а',options:['а','о','у','и'],hint:'трАвы'},
+    {q:'Вставь букву',word:'Г_ра',answer:'о',options:['о','а','у','е'],hint:'гОры'},
+    {q:'Вставь букву',word:'Н_га',answer:'о',options:['о','а','у','и'],hint:'нОги'},
+    {q:'Вставь букву',word:'Р_са',answer:'о',options:['о','а','у','е'],hint:'рОсы'},
+    {q:'Вставь букву',word:'Стр_на',answer:'а',options:['а','о','у','и'],hint:'стрАны'},
+    {q:'Вставь букву',word:'С_сна',answer:'о',options:['о','а','у','е'],hint:'сОсны'},
+    {q:'Вставь букву',word:'Гн_здо',answer:'е',options:['е','и','а','о'],hint:'гнЁзда'},
+    {q:'Сколько слогов?',word:'Молоко',answer:'3',options:['2','3','4','1'],hint:'Мо-ло-ко'},
+    {q:'Сколько слогов?',word:'Кот',answer:'1',options:['1','2','3','4'],hint:''},
+    {q:'Сколько слогов?',word:'Мама',answer:'2',options:['1','2','3','4'],hint:'Ма-ма'},
+    {q:'Сколько слогов?',word:'Карандаш',answer:'3',options:['2','3','4','1'],hint:'Ка-ран-даш'},
+    {q:'Сколько слогов?',word:'Ученик',answer:'3',options:['2','3','4','1'],hint:'У-че-ник'},
+    {q:'Сколько слогов?',word:'Дом',answer:'1',options:['1','2','3','4'],hint:''},
+    {q:'Сколько слогов?',word:'Бабушка',answer:'3',options:['2','3','4','1'],hint:'Ба-буш-ка'},
+    {q:'Вставь букву',word:'П_ле',answer:'о',options:['о','а','у','е'],hint:'пОле'},
+    {q:'Вставь букву',word:'Цв_ток',answer:'е',options:['е','и','а','о'],hint:'цвЕт'},
+    {q:'Вставь букву',word:'М_ре',answer:'о',options:['о','а','у','е'],hint:'мОре'},
+],
+2: [
+    {q:'Вставь букву',word:'М_роз',answer:'о',options:['о','а','у','е'],hint:'словарное'},
+    {q:'Вставь букву',word:'К_рова',answer:'о',options:['о','а','у','е'],hint:'словарное'},
+    {q:'ЖИ-ШИ пиши с',word:'маш_на',answer:'и',options:['и','ы','а','е'],hint:'ЖИ-ШИ с И'},
+    {q:'ЧА-ЩА пиши с',word:'ч_сы',answer:'а',options:['а','я','о','у'],hint:'ЧА-ЩА с А'},
+    {q:'ЧУ-ЩУ пиши с',word:'ч_до',answer:'у',options:['у','ю','о','а'],hint:'ЧУ-ЩУ с У'},
+    {q:'Вставь букву',word:'Уч_ник',answer:'е',options:['е','и','а','о'],hint:'учЕба'},
+    {q:'Вставь букву',word:'П_нал',answer:'е',options:['е','и','а','о'],hint:'словарное'},
+    {q:'Вставь букву',word:'Р_бота',answer:'а',options:['а','о','у','е'],hint:'словарное'},
+    {q:'ЖИ-ШИ пиши с',word:'ж_знь',answer:'и',options:['и','ы','е','а'],hint:'ЖИ-ШИ с И'},
+    {q:'Какое окончание?',word:'красив_ дерево',answer:'ое',options:['ое','ая','ый','ые'],hint:'оно - среднее'},
+    {q:'Какое окончание?',word:'красив_ кошка',answer:'ая',options:['ая','ое','ый','ые'],hint:'она - женское'},
+    {q:'Какое окончание?',word:'красив_ цветы',answer:'ые',options:['ые','ая','ый','ое'],hint:'они - множ.'},
+    {q:'Какое окончание?',word:'красив_ дом',answer:'ый',options:['ый','ая','ое','ые'],hint:'он - мужское'},
+    {q:'ЖИ-ШИ пиши с',word:'ш_шка',answer:'и',options:['и','ы','а','е'],hint:'ЖИ-ШИ с И'},
+    {q:'ЧА-ЩА пиши с',word:'ч_щ_',answer:'а',options:['а','я','о','у'],hint:'ЧА-ЩА с А'},
+    {q:'Вставь букву',word:'Д_журный',answer:'е',options:['е','и','а','о'],hint:'словарное'},
+    {q:'Вставь букву',word:'Т_традь',answer:'е',options:['е','и','а','о'],hint:'словарное'},
+    {q:'ЧУ-ЩУ пиши с',word:'щ_ка',answer:'у',options:['у','ю','о','а'],hint:'ЧУ-ЩУ с У'},
+    {q:'Вставь букву',word:'М_дведь',answer:'е',options:['е','и','а','о'],hint:'словарное'},
+    {q:'Вставь букву',word:'З_яц',answer:'а',options:['а','о','у','е'],hint:'словарное'},
+    {q:'ЖИ-ШИ пиши с',word:'ж_раф',answer:'и',options:['и','ы','е','а'],hint:'ЖИ-ШИ с И'},
+    {q:'Вставь букву',word:'Яг_да',answer:'о',options:['о','а','у','е'],hint:'словарное'},
+    {q:'Вставь букву',word:'С_пог',answer:'а',options:['а','о','у','е'],hint:'словарное'},
+    {q:'Какое окончание?',word:'нов_ книга',answer:'ая',options:['ая','ое','ый','ые'],hint:'она - женское'},
+    {q:'Какое окончание?',word:'нов_ мяч',answer:'ый',options:['ый','ая','ое','ые'],hint:'он - мужское'},
+],
+3: [
+    {q:'Вставь букву',word:'Здра_ствуйте',answer:'в',options:['в','ф','-','б'],hint:'здраВие'},
+    {q:'Вставь букву',word:'Лес_ница',answer:'т',options:['т','д','-','с'],hint:'словарное'},
+    {q:'Вставь букву',word:'Сер_це',answer:'д',options:['д','т','-','ц'],hint:'серДечко'},
+    {q:'Вставь букву',word:'Со_нце',answer:'л',options:['л','-','н','р'],hint:'соЛнышко'},
+    {q:'Вставь букву',word:'Поз_но',answer:'д',options:['д','т','-','з'],hint:'опозДать'},
+    {q:'Вставь букву',word:'Чес_но',answer:'т',options:['т','д','-','с'],hint:'чесТен'},
+    {q:'Вставь букву',word:'Счас_ливый',answer:'т',options:['т','-','д','с'],hint:'счасТье'},
+    {q:'Какой падеж?',word:'Играю с другом',answer:'Т.п.',options:['Т.п.','Р.п.','Д.п.','В.п.'],hint:'с кем?'},
+    {q:'Какой падеж?',word:'Иду в школу',answer:'В.п.',options:['В.п.','Д.п.','Р.п.','П.п.'],hint:'куда?'},
+    {q:'Какой падеж?',word:'Нет книги',answer:'Р.п.',options:['Р.п.','Д.п.','В.п.','И.п.'],hint:'нет чего?'},
+    {q:'Какой падеж?',word:'Дарю маме',answer:'Д.п.',options:['Д.п.','Р.п.','В.п.','Т.п.'],hint:'кому?'},
+    {q:'Какой падеж?',word:'Читаю книгу',answer:'В.п.',options:['В.п.','Р.п.','Д.п.','Т.п.'],hint:'что?'},
+    {q:'Какой падеж?',word:'Мечтаю о лете',answer:'П.п.',options:['П.п.','Д.п.','В.п.','Т.п.'],hint:'о чём?'},
+    {q:'Приставка или предлог?',word:'(по)бежал',answer:'приставка',options:['приставка','предлог'],hint:'с глаголами слитно'},
+    {q:'Приставка или предлог?',word:'(по) дороге',answer:'предлог',options:['предлог','приставка'],hint:'можно вставить слово'},
+    {q:'Приставка или предлог?',word:'(за)крыл',answer:'приставка',options:['приставка','предлог'],hint:'с глаголами слитно'},
+    {q:'Приставка или предлог?',word:'(за) домом',answer:'предлог',options:['предлог','приставка'],hint:'за большим домом'},
+    {q:'Часть речи',word:'бежать',answer:'глагол',options:['глагол','сущ.','прил.','нареч.'],hint:'что делать?'},
+    {q:'Часть речи',word:'красивый',answer:'прил.',options:['прил.','сущ.','глагол','нареч.'],hint:'какой?'},
+    {q:'Часть речи',word:'быстро',answer:'нареч.',options:['нареч.','прил.','глагол','сущ.'],hint:'как?'},
+    {q:'Часть речи',word:'солнце',answer:'сущ.',options:['сущ.','прил.','глагол','нареч.'],hint:'что?'},
+    {q:'Часть речи',word:'играть',answer:'глагол',options:['глагол','сущ.','прил.','нареч.'],hint:'что делать?'},
+    {q:'Часть речи',word:'весёлый',answer:'прил.',options:['прил.','сущ.','глагол','нареч.'],hint:'какой?'},
+    {q:'Часть речи',word:'тихо',answer:'нареч.',options:['нареч.','прил.','глагол','сущ.'],hint:'как?'},
+    {q:'Вставь букву',word:'Извес_ный',answer:'т',options:['т','д','-','с'],hint:'извесТие'},
+],
+4: [
+    {q:'Спряжение глагола',word:'читать',answer:'1 спр.',options:['1 спр.','2 спр.'],hint:'-ать = 1 спр.'},
+    {q:'Спряжение глагола',word:'говорить',answer:'2 спр.',options:['2 спр.','1 спр.'],hint:'-ить = 2 спр.'},
+    {q:'Спряжение глагола',word:'смотреть',answer:'2 спр.',options:['2 спр.','1 спр.'],hint:'исключение'},
+    {q:'Спряжение глагола',word:'писать',answer:'1 спр.',options:['1 спр.','2 спр.'],hint:'-ать = 1 спр.'},
+    {q:'Спряжение глагола',word:'строить',answer:'2 спр.',options:['2 спр.','1 спр.'],hint:'-ить = 2 спр.'},
+    {q:'Спряжение глагола',word:'рисовать',answer:'1 спр.',options:['1 спр.','2 спр.'],hint:'-овать = 1 спр.'},
+    {q:'Спряжение глагола',word:'дышать',answer:'2 спр.',options:['2 спр.','1 спр.'],hint:'исключение'},
+    {q:'Спряжение глагола',word:'слышать',answer:'2 спр.',options:['2 спр.','1 спр.'],hint:'исключение'},
+    {q:'НЕ с глаголами',word:'не_навидеть',answer:'слитно',options:['слитно','раздельно'],hint:'без НЕ не употр.'},
+    {q:'НЕ с глаголами',word:'не_бежать',answer:'раздельно',options:['раздельно','слитно'],hint:'НЕ раздельно'},
+    {q:'НЕ с глаголами',word:'не_годовать',answer:'слитно',options:['слитно','раздельно'],hint:'без НЕ не употр.'},
+    {q:'НЕ с глаголами',word:'не_читать',answer:'раздельно',options:['раздельно','слитно'],hint:'НЕ раздельно'},
+    {q:'Какое окончание?',word:'на станци_',answer:'и',options:['и','е','у','ю'],hint:'на -ия в П.п. = -ии'},
+    {q:'Вставь окончание',word:'в тетрад_',answer:'и',options:['и','е','у','ю'],hint:'3 скл. П.п. = -и'},
+    {q:'Вставь окончание',word:'на площад_',answer:'и',options:['и','е','у','ю'],hint:'3 скл. П.п. = -и'},
+    {q:'Вставь окончание',word:'в деревн_',answer:'е',options:['е','и','у','ю'],hint:'1 скл. П.п. = -е'},
+    {q:'Какой падеж?',word:'Думаю о лете',answer:'П.п.',options:['П.п.','Д.п.','Р.п.','В.п.'],hint:'о чём?'},
+    {q:'Часть речи',word:'пятый',answer:'числ.',options:['числ.','прил.','сущ.','глагол'],hint:'по счёту'},
+    {q:'Однородные члены',word:'яблоки _ груши',answer:'и',options:['и','но','а','или'],hint:'перечисление'},
+    {q:'Однородные члены',word:'хочет, _ не может',answer:'но',options:['но','и','а','или'],hint:'противопоставление'},
+    {q:'Вставь букву',word:'Чу_ствовать',answer:'в',options:['в','ф','-','б'],hint:'словарное'},
+    {q:'Вставь букву',word:'Уча_ствовать',answer:'с',options:['с','ст','-','з'],hint:'учаСтие'},
+    {q:'Вставь букву',word:'Праз_ник',answer:'д',options:['д','т','-','з'],hint:'празДен'},
+    {q:'Вставь букву',word:'Ше_ствовать',answer:'с',options:['с','ст','-','ш'],hint:'шеСтвие'},
+    {q:'Вставь букву',word:'Прекрас_ный',answer:'т',options:['-','т','д','с'],hint:'прекрасен (нет Т)'},
+]
+};
+
+function getRussianCards(){
+    const pool=russianDB[state.grade]||russianDB[1];
+    return shuffle([...pool]).slice(0,5);
+}
+
+function initRussian(){
+    if(state.russianUnlocked){renderRussianComplete();return;}
+    state.russianCards=getRussianCards();
+    state.currentRussianCard=0;state.russianCorrectSession=0;
+    renderRussianCard();
+}
+function renderRussianCard(){
+    if(state.currentRussianCard>=5){russianDone();return;}
+    renderDots('russian',state.currentRussianCard,5);
+    const c=state.russianCards[state.currentRussianCard];
+    const wordHtml=c.word.replace('_','<span class="gap"></span>');
+    const opts=c.options.map(o=>
+        `<button class="answer-btn" onclick="checkRus(this,'${o.replace(/'/g,"\\'")}','${c.answer.replace(/'/g,"\\'")}')">${o}</button>`
+    ).join('');
+    document.getElementById('russianContent').innerHTML=`
+        <div class="exercise-card">
+            <div class="russian-card-content">
+                <div class="question-text">${c.q}</div>
+                <div class="word-display">${wordHtml}</div>
+            </div>
+            <div class="answer-options">${opts}</div>
+            <div class="exercise-feedback" id="rusFB"></div>
+        </div>`;
+}
+function checkRus(btn,sel,cor){
+    if(btn.parentElement.querySelector('.correct,.incorrect'))return;
+    const btns=btn.parentElement.querySelectorAll('.answer-btn');
+    if(sel===cor){
+        btn.classList.add('correct');
+        document.getElementById('rusFB').innerHTML='<span class="feedback-correct">Верно!</span>';
+        state.russianCorrectSession++;state.totalRussianSolved++;
+    } else {
+        btn.classList.add('incorrect');
+        btns.forEach(b=>{if(b.textContent===cor)b.classList.add('correct');});
+        const card=state.russianCards[state.currentRussianCard];
+        document.getElementById('rusFB').innerHTML=`<span class="feedback-wrong">Ответ: ${cor}${card.hint?' ('+card.hint+')':''}</span>`;
+    }
+    btns.forEach(b=>b.style.pointerEvents='none');
+    state.currentRussianCard++;saveState();
+    setTimeout(()=>renderRussianCard(),1500);
+}
+function russianDone(){
+    state.russianUnlocked=true;
+    state.difficultyRussian=Math.min(5,state.difficultyRussian+(state.russianCorrectSession>=4?1:0));
+    addHistory('russian',state.russianCorrectSession);saveState();
+    renderRussianComplete();
+}
+function renderRussianComplete(){
+    renderDots('russian',5,5);
+    const s=state.russianCorrectSession;
+    const stars=s>=5?'\u2B50\u2B50\u2B50':s>=3?'\u2B50\u2B50':'\u2B50';
+    document.getElementById('russianContent').innerHTML=`
+        <div class="reward-screen">
+            <div class="reward-stars">${stars}</div>
+            <h2>${s>=4?'Замечательно!':s>=3?'Хорошо!':'Старайся!'}</h2>
+            <p>${s} из 5 правильно!</p>
+            <button class="reward-btn" onclick="showPage('${state.mathUnlocked?'coloring':'math'}')">${state.mathUnlocked?'К раскраске!':'К математике!'}</button>
+        </div>`;
+    if(s>=4)spawnConfetti();
+}
+
+// ============ COLORING ============
+const colorPalette=['#FF6B6B','#FF6B9D','#FFA552','#FFD93D','#6BCB77','#4D96FF','#54D4E4','#9B72CF','#FF8ED4','#A0522D','#F5F5DC','#87CEEB','#333333','#FFFFFF'];
+let selectedColor=colorPalette[0];
+
+// 10 coloring templates
+const coloringSVGs = [
+    // 0: House
+    function(s){let p='';
+        p+=`<rect class="cs" data-id="sky" x="0" y="0" width="400" height="200" fill="white"/>`;
+        p+=`<rect class="cs" data-id="ground" x="0" y="200" width="400" height="100" fill="white"/>`;
+        p+=`<rect class="cs" data-id="house" x="100" y="100" width="150" height="120" fill="white"/>`;
+        p+=`<polygon class="cs" data-id="roof" points="80,100 250,100 175,30" fill="white"/>`;
+        p+=`<rect class="cs" data-id="door" x="155" y="160" width="40" height="60" fill="white"/>`;
+        if(s>=6) p+=`<rect class="cs" data-id="w1" x="115" y="130" width="30" height="30" fill="white"/>`;
+        if(s>=7) p+=`<rect class="cs" data-id="w2" x="205" y="130" width="30" height="30" fill="white"/>`;
+        if(s>=8) p+=`<circle class="cs" data-id="sun" cx="340" cy="50" r="30" fill="white"/>`;
+        if(s>=9) p+=`<rect class="cs" data-id="trunk" x="310" y="140" width="20" height="80" fill="white"/>`;
+        if(s>=10) p+=`<circle class="cs" data-id="crown" cx="320" cy="120" r="40" fill="white"/>`;
+        if(s>=11) p+=`<ellipse class="cs" data-id="c1" cx="80" cy="40" rx="40" ry="20" fill="white"/>`;
+        if(s>=12) p+=`<circle class="cs" data-id="f1" cx="60" cy="240" r="10" fill="white"/>`;
+        if(s>=13) p+=`<circle class="cs" data-id="f2" cx="350" cy="235" r="10" fill="white"/>`;
+        if(s>=14) p+=`<rect class="cs" data-id="fence" x="270" y="200" width="60" height="20" fill="white"/>`;
+        if(s>=15) p+=`<circle class="cs" data-id="f3" cx="280" cy="250" r="8" fill="white"/>`;
+        return `<svg viewBox="0 0 400 300" width="500">${p}</svg>`;},
+    // 1: Cat
+    function(s){let p='';
+        p+=`<rect class="cs" data-id="bg" x="0" y="0" width="400" height="300" fill="white"/>`;
+        p+=`<ellipse class="cs" data-id="body" cx="200" cy="200" rx="80" ry="60" fill="white"/>`;
+        p+=`<circle class="cs" data-id="head" cx="200" cy="120" r="50" fill="white"/>`;
+        p+=`<polygon class="cs" data-id="e1" points="165,80 150,40 185,70" fill="white"/>`;
+        p+=`<polygon class="cs" data-id="e2" points="235,80 250,40 215,70" fill="white"/>`;
+        if(s>=6) p+=`<circle class="cs" data-id="ey1" cx="182" cy="115" r="8" fill="white"/>`;
+        if(s>=7) p+=`<circle class="cs" data-id="ey2" cx="218" cy="115" r="8" fill="white"/>`;
+        if(s>=8) p+=`<ellipse class="cs" data-id="nose" cx="200" cy="132" rx="5" ry="4" fill="white"/>`;
+        if(s>=9) p+=`<ellipse class="cs" data-id="belly" cx="200" cy="210" rx="40" ry="30" fill="white"/>`;
+        if(s>=10) p+=`<ellipse class="cs" data-id="p1" cx="160" cy="255" rx="15" ry="10" fill="white"/>`;
+        if(s>=11) p+=`<ellipse class="cs" data-id="p2" cx="240" cy="255" rx="15" ry="10" fill="white"/>`;
+        if(s>=12) p+=`<circle class="cs" data-id="ball" cx="100" cy="250" r="20" fill="white"/>`;
+        if(s>=13) p+=`<circle class="cs" data-id="bowl" cx="320" cy="260" r="18" fill="white"/>`;
+        if(s>=14) p+=`<circle class="cs" data-id="yarn" cx="330" cy="180" r="15" fill="white"/>`;
+        return `<svg viewBox="0 0 400 300" width="500">${p}</svg>`;},
+    // 2: Rocket
+    function(s){let p='';
+        p+=`<rect class="cs" data-id="space" x="0" y="0" width="400" height="300" fill="white"/>`;
+        p+=`<rect class="cs" data-id="rb" x="170" y="60" width="60" height="160" rx="10" fill="white"/>`;
+        p+=`<polygon class="cs" data-id="nose" points="170,60 200,10 230,60" fill="white"/>`;
+        p+=`<circle class="cs" data-id="win" cx="200" cy="110" r="18" fill="white"/>`;
+        p+=`<polygon class="cs" data-id="f1" points="170,180 140,230 170,220" fill="white"/>`;
+        if(s>=6) p+=`<polygon class="cs" data-id="f2" points="230,180 260,230 230,220" fill="white"/>`;
+        if(s>=7) p+=`<polygon class="cs" data-id="flame" points="180,220 200,280 220,220" fill="white"/>`;
+        if(s>=8) p+=`<circle class="cs" data-id="s1" cx="60" cy="50" r="8" fill="white"/>`;
+        if(s>=9) p+=`<circle class="cs" data-id="s2" cx="340" cy="80" r="6" fill="white"/>`;
+        if(s>=10) p+=`<circle class="cs" data-id="s3" cx="80" cy="200" r="7" fill="white"/>`;
+        if(s>=11) p+=`<circle class="cs" data-id="planet" cx="330" cy="220" r="30" fill="white"/>`;
+        if(s>=12) p+=`<circle class="cs" data-id="moon" cx="50" cy="130" r="22" fill="white"/>`;
+        if(s>=13) p+=`<circle class="cs" data-id="s4" cx="300" cy="40" r="5" fill="white"/>`;
+        if(s>=14) p+=`<circle class="cs" data-id="s5" cx="120" cy="270" r="6" fill="white"/>`;
+        return `<svg viewBox="0 0 400 300" width="500">${p}</svg>`;},
+    // 3: Butterfly
+    function(s){let p='';
+        p+=`<rect class="cs" data-id="bg" x="0" y="0" width="400" height="300" fill="white"/>`;
+        p+=`<ellipse class="cs" data-id="body" cx="200" cy="150" rx="10" ry="50" fill="white"/>`;
+        p+=`<ellipse class="cs" data-id="w1" cx="145" cy="120" rx="55" ry="40" fill="white" transform="rotate(-15,145,120)"/>`;
+        p+=`<ellipse class="cs" data-id="w2" cx="255" cy="120" rx="55" ry="40" fill="white" transform="rotate(15,255,120)"/>`;
+        p+=`<ellipse class="cs" data-id="w3" cx="150" cy="175" rx="40" ry="30" fill="white" transform="rotate(15,150,175)"/>`;
+        if(s>=6) p+=`<ellipse class="cs" data-id="w4" cx="250" cy="175" rx="40" ry="30" fill="white" transform="rotate(-15,250,175)"/>`;
+        if(s>=7) p+=`<circle class="cs" data-id="pt1" cx="140" cy="118" r="15" fill="white"/>`;
+        if(s>=8) p+=`<circle class="cs" data-id="pt2" cx="260" cy="118" r="15" fill="white"/>`;
+        if(s>=9) p+=`<circle class="cs" data-id="head" cx="200" cy="90" r="12" fill="white"/>`;
+        if(s>=10) p+=`<circle class="cs" data-id="a1" cx="180" cy="60" r="5" fill="white"/>`;
+        if(s>=11) p+=`<circle class="cs" data-id="a2" cx="220" cy="60" r="5" fill="white"/>`;
+        if(s>=12) p+=`<circle class="cs" data-id="fl1" cx="80" cy="260" r="15" fill="white"/>`;
+        if(s>=13) p+=`<circle class="cs" data-id="fl2" cx="320" cy="270" r="12" fill="white"/>`;
+        if(s>=14) p+=`<circle class="cs" data-id="fl3" cx="200" cy="280" r="10" fill="white"/>`;
+        return `<svg viewBox="0 0 400 300" width="500">${p}</svg>`;},
+    // 4: Fish
+    function(s){let p='';
+        p+=`<rect class="cs" data-id="water" x="0" y="0" width="400" height="300" fill="white"/>`;
+        p+=`<ellipse class="cs" data-id="body" cx="200" cy="140" rx="90" ry="50" fill="white"/>`;
+        p+=`<polygon class="cs" data-id="tail" points="290,140 340,100 340,180" fill="white"/>`;
+        p+=`<circle class="cs" data-id="eye" cx="150" cy="125" r="10" fill="white"/>`;
+        p+=`<polygon class="cs" data-id="fin1" points="200,90 220,50 240,90" fill="white"/>`;
+        if(s>=6) p+=`<polygon class="cs" data-id="fin2" points="200,190 220,230 180,230" fill="white"/>`;
+        if(s>=7) p+=`<circle class="cs" data-id="b1" cx="100" cy="60" r="8" fill="white"/>`;
+        if(s>=8) p+=`<circle class="cs" data-id="b2" cx="130" cy="40" r="6" fill="white"/>`;
+        if(s>=9) p+=`<circle class="cs" data-id="b3" cx="80" cy="35" r="4" fill="white"/>`;
+        if(s>=10) p+=`<ellipse class="cs" data-id="plant1" cx="60" cy="270" rx="15" ry="30" fill="white"/>`;
+        if(s>=11) p+=`<ellipse class="cs" data-id="plant2" cx="340" cy="260" rx="12" ry="35" fill="white"/>`;
+        if(s>=12) p+=`<rect class="cs" data-id="sand" x="0" y="270" width="400" height="30" fill="white"/>`;
+        if(s>=13) p+=`<circle class="cs" data-id="shell" cx="200" cy="280" r="10" fill="white"/>`;
+        if(s>=14) p+=`<ellipse class="cs" data-id="star" cx="300" cy="285" rx="12" ry="8" fill="white"/>`;
+        return `<svg viewBox="0 0 400 300" width="500">${p}</svg>`;},
+    // 5: Flower
+    function(s){let p='';
+        p+=`<rect class="cs" data-id="bg" x="0" y="0" width="400" height="300" fill="white"/>`;
+        p+=`<rect class="cs" data-id="stem" x="195" y="140" width="10" height="130" fill="white"/>`;
+        p+=`<circle class="cs" data-id="center" cx="200" cy="120" r="20" fill="white"/>`;
+        p+=`<circle class="cs" data-id="p1" cx="200" cy="85" r="20" fill="white"/>`;
+        p+=`<circle class="cs" data-id="p2" cx="233" cy="103" r="20" fill="white"/>`;
+        if(s>=6) p+=`<circle class="cs" data-id="p3" cx="233" cy="137" r="20" fill="white"/>`;
+        if(s>=7) p+=`<circle class="cs" data-id="p4" cx="200" cy="155" r="20" fill="white"/>`;
+        if(s>=8) p+=`<circle class="cs" data-id="p5" cx="167" cy="137" r="20" fill="white"/>`;
+        if(s>=9) p+=`<circle class="cs" data-id="p6" cx="167" cy="103" r="20" fill="white"/>`;
+        if(s>=10) p+=`<ellipse class="cs" data-id="leaf1" cx="175" cy="210" rx="30" ry="12" fill="white" transform="rotate(-30,175,210)"/>`;
+        if(s>=11) p+=`<ellipse class="cs" data-id="leaf2" cx="225" cy="230" rx="30" ry="12" fill="white" transform="rotate(30,225,230)"/>`;
+        if(s>=12) p+=`<rect class="cs" data-id="ground" x="0" y="270" width="400" height="30" fill="white"/>`;
+        if(s>=13) p+=`<circle class="cs" data-id="sun" cx="50" cy="40" r="25" fill="white"/>`;
+        if(s>=14) p+=`<circle class="cs" data-id="lady" cx="210" cy="108" r="5" fill="white"/>`;
+        return `<svg viewBox="0 0 400 300" width="500">${p}</svg>`;},
+    // 6: Car
+    function(s){let p='';
+        p+=`<rect class="cs" data-id="bg" x="0" y="0" width="400" height="300" fill="white"/>`;
+        p+=`<rect class="cs" data-id="body" x="60" y="140" width="280" height="80" rx="15" fill="white"/>`;
+        p+=`<rect class="cs" data-id="cab" x="120" y="90" width="160" height="60" rx="12" fill="white"/>`;
+        p+=`<circle class="cs" data-id="wh1" cx="130" cy="230" r="25" fill="white"/>`;
+        p+=`<circle class="cs" data-id="wh2" cx="280" cy="230" r="25" fill="white"/>`;
+        if(s>=6) p+=`<rect class="cs" data-id="win1" x="140" y="100" width="50" height="40" rx="5" fill="white"/>`;
+        if(s>=7) p+=`<rect class="cs" data-id="win2" x="210" y="100" width="50" height="40" rx="5" fill="white"/>`;
+        if(s>=8) p+=`<circle class="cs" data-id="light1" cx="340" cy="170" r="10" fill="white"/>`;
+        if(s>=9) p+=`<circle class="cs" data-id="light2" cx="60" cy="170" r="10" fill="white"/>`;
+        if(s>=10) p+=`<rect class="cs" data-id="road" x="0" y="255" width="400" height="45" fill="white"/>`;
+        if(s>=11) p+=`<circle class="cs" data-id="hub1" cx="130" cy="230" r="10" fill="white"/>`;
+        if(s>=12) p+=`<circle class="cs" data-id="hub2" cx="280" cy="230" r="10" fill="white"/>`;
+        if(s>=13) p+=`<circle class="cs" data-id="sun" cx="350" cy="40" r="25" fill="white"/>`;
+        if(s>=14) p+=`<ellipse class="cs" data-id="cloud" cx="100" cy="40" rx="40" ry="18" fill="white"/>`;
+        return `<svg viewBox="0 0 400 300" width="500">${p}</svg>`;},
+    // 7: Castle
+    function(s){let p='';
+        p+=`<rect class="cs" data-id="sky" x="0" y="0" width="400" height="220" fill="white"/>`;
+        p+=`<rect class="cs" data-id="ground" x="0" y="220" width="400" height="80" fill="white"/>`;
+        p+=`<rect class="cs" data-id="wall" x="120" y="120" width="160" height="100" fill="white"/>`;
+        p+=`<rect class="cs" data-id="tower1" x="100" y="60" width="40" height="160" fill="white"/>`;
+        p+=`<rect class="cs" data-id="tower2" x="260" y="60" width="40" height="160" fill="white"/>`;
+        if(s>=6) p+=`<polygon class="cs" data-id="roof1" points="95,60 120,20 145,60" fill="white"/>`;
+        if(s>=7) p+=`<polygon class="cs" data-id="roof2" points="255,60 280,20 305,60" fill="white"/>`;
+        if(s>=8) p+=`<rect class="cs" data-id="gate" x="175" y="170" width="50" height="50" fill="white"/>`;
+        if(s>=9) p+=`<circle class="cs" data-id="gw" cx="200" cy="170" r="25" fill="white"/>`;
+        if(s>=10) p+=`<rect class="cs" data-id="tw1" x="108" y="90" width="15" height="20" fill="white"/>`;
+        if(s>=11) p+=`<rect class="cs" data-id="tw2" x="270" y="90" width="15" height="20" fill="white"/>`;
+        if(s>=12) p+=`<polygon class="cs" data-id="flag1" points="120,20 120,0 145,10" fill="white"/>`;
+        if(s>=13) p+=`<circle class="cs" data-id="sun" cx="50" cy="40" r="25" fill="white"/>`;
+        if(s>=14) p+=`<ellipse class="cs" data-id="cloud" cx="320" cy="35" rx="35" ry="15" fill="white"/>`;
+        return `<svg viewBox="0 0 400 300" width="500">${p}</svg>`;},
+    // 8: Dinosaur
+    function(s){let p='';
+        p+=`<rect class="cs" data-id="bg" x="0" y="0" width="400" height="300" fill="white"/>`;
+        p+=`<ellipse class="cs" data-id="body" cx="200" cy="180" rx="80" ry="50" fill="white"/>`;
+        p+=`<circle class="cs" data-id="head" cx="300" cy="120" r="35" fill="white"/>`;
+        p+=`<rect class="cs" data-id="neck" x="250" y="130" width="50" height="30" fill="white"/>`;
+        p+=`<rect class="cs" data-id="leg1" x="160" y="220" width="20" height="40" fill="white"/>`;
+        if(s>=6) p+=`<rect class="cs" data-id="leg2" x="220" y="220" width="20" height="40" fill="white"/>`;
+        if(s>=7) p+=`<polygon class="cs" data-id="tail" points="120,170 60,140 120,190" fill="white"/>`;
+        if(s>=8) p+=`<circle class="cs" data-id="eye" cx="312" cy="112" r="6" fill="white"/>`;
+        if(s>=9) p+=`<polygon class="cs" data-id="sp1" points="195,130 200,105 205,130" fill="white"/>`;
+        if(s>=10) p+=`<polygon class="cs" data-id="sp2" points="215,128 220,100 225,128" fill="white"/>`;
+        if(s>=11) p+=`<polygon class="cs" data-id="sp3" points="235,130 240,105 245,130" fill="white"/>`;
+        if(s>=12) p+=`<rect class="cs" data-id="gr" x="0" y="260" width="400" height="40" fill="white"/>`;
+        if(s>=13) p+=`<circle class="cs" data-id="egg" cx="80" cy="250" r="15" fill="white"/>`;
+        if(s>=14) p+=`<ellipse class="cs" data-id="palm" cx="350" cy="220" rx="20" ry="40" fill="white"/>`;
+        return `<svg viewBox="0 0 400 300" width="500">${p}</svg>`;},
+    // 9: Rainbow scene
+    function(s){let p='';
+        p+=`<rect class="cs" data-id="sky" x="0" y="0" width="400" height="200" fill="white"/>`;
+        p+=`<rect class="cs" data-id="grass" x="0" y="200" width="400" height="100" fill="white"/>`;
+        p+=`<path class="cs" data-id="rb1" d="M 50 200 A 150 150 0 0 1 350 200" fill="none" stroke-width="12"/>`;
+        p+=`<path class="cs" data-id="rb2" d="M 70 200 A 130 130 0 0 1 330 200" fill="none" stroke-width="12"/>`;
+        p+=`<path class="cs" data-id="rb3" d="M 90 200 A 110 110 0 0 1 310 200" fill="none" stroke-width="12"/>`;
+        if(s>=6) p+=`<circle class="cs" data-id="sun" cx="350" cy="50" r="30" fill="white"/>`;
+        if(s>=7) p+=`<ellipse class="cs" data-id="cl1" cx="80" cy="50" rx="40" ry="20" fill="white"/>`;
+        if(s>=8) p+=`<ellipse class="cs" data-id="cl2" cx="250" cy="40" rx="35" ry="18" fill="white"/>`;
+        if(s>=9) p+=`<circle class="cs" data-id="fl1" cx="80" cy="240" r="10" fill="white"/>`;
+        if(s>=10) p+=`<circle class="cs" data-id="fl2" cx="320" cy="250" r="12" fill="white"/>`;
+        if(s>=11) p+=`<circle class="cs" data-id="fl3" cx="200" cy="260" r="8" fill="white"/>`;
+        if(s>=12) p+=`<rect class="cs" data-id="trunk" x="30" y="160" width="15" height="60" fill="white"/>`;
+        if(s>=13) p+=`<circle class="cs" data-id="tree" cx="38" cy="140" r="30" fill="white"/>`;
+        if(s>=14) p+=`<circle class="cs" data-id="bird" cx="180" cy="70" r="6" fill="white"/>`;
+        return `<svg viewBox="0 0 400 300" width="500">${p}</svg>`;},
+];
+
+const coloringNames = ['Домик','Котик','Ракета','Бабочка','Рыбка','Цветочек','Машинка','Замок','Динозаврик','Радуга'];
+
+function getSectorCount(){
+    return Math.min(15, 5 + (state.level-1)*2 + (state.grade-1));
+}
+
+function renderColoring(){
+    const unlocked=state.mathUnlocked&&state.russianUnlocked;
+    if(!unlocked){
+        document.getElementById('coloringContent').innerHTML=`
+            <div class="coloring-container"><div class="coloring-locked">
+                <div class="lock-icon">&#128274;</div>
+                <h3>Раскраска заблокирована</h3>
+                <p>Реши 5 примеров по математике и 5 карточек по русскому языку!</p>
+                <div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap;">
+                    <button class="reward-btn" onclick="showPage('math')" style="font-size:16px;padding:14px 28px;">Математика</button>
+                    <button class="reward-btn" onclick="showPage('russian')" style="background:linear-gradient(135deg,var(--green),var(--cyan));font-size:16px;padding:14px 28px;">Русский язык</button>
+                </div>
+            </div></div>`;
+        return;
+    }
+    const sectors=getSectorCount();
+    if(state.selectedColoringIdx<0) state.selectedColoringIdx=rand(0,coloringSVGs.length-1);
+    const idx=state.selectedColoringIdx;
+    const svgHtml=coloringSVGs[idx](sectors);
+    const paletteHtml=colorPalette.map((c,i)=>
+        `<div class="color-swatch ${i===0?'active':''}" style="background:${c};" onclick="pickColor(this,'${c}')"></div>`
+    ).join('');
+    const pickerOpts=coloringNames.map((n,i)=>
+        `<option value="${i}" ${i===idx?'selected':''}>${n}</option>`
+    ).join('');
+
+    document.getElementById('coloringContent').innerHTML=`
+        <div class="coloring-container">
+            <div class="coloring-header">
+                <h2>&#127912; ${coloringNames[idx]} (${sectors} секторов)</h2>
+                <div class="coloring-picker-wrap">
+                    <label>Картинка:</label>
+                    <select onchange="state.selectedColoringIdx=parseInt(this.value);renderColoring();">${pickerOpts}</select>
+                </div>
+            </div>
+            <div class="color-palette">${paletteHtml}</div>
+            <div class="coloring-svg-wrap" id="coloringSvg">${svgHtml}</div>
+            <div class="coloring-actions">
+                <button class="btn-reset" onclick="resetColoring()">Очистить</button>
+                <button class="btn-save" onclick="saveColoring()">Сохранить</button>
+                <button class="btn-primary" onclick="shareResult()" style="font-size:15px;padding:12px 24px;background:linear-gradient(135deg,#0088CC,#4D96FF);">Поделиться</button>
+                <button class="btn-primary" onclick="newRound()" style="font-size:15px;padding:12px 24px;">Новые задания</button>
+            </div>
+        </div>`;
+    document.querySelectorAll('.cs').forEach(el=>{
+        el.addEventListener('click',function(){this.setAttribute('fill',selectedColor);this.style.fill=selectedColor;});
+    });
+}
+
+function pickColor(el,color){
+    selectedColor=color;
+    document.querySelectorAll('.color-swatch').forEach(s=>s.classList.remove('active'));
+    el.classList.add('active');
+}
+function resetColoring(){
+    document.querySelectorAll('.cs').forEach(el=>{el.setAttribute('fill','white');el.style.fill='white';});
+}
+function saveColoring(){
+    const svg=document.querySelector('.coloring-svg-wrap svg');
+    if(svg){
+        if(state.savedColorings.length>20)state.savedColorings.shift();
+        state.savedColorings.push(svg.cloneNode(true).outerHTML);
+        state.totalColorings++;addHistory('coloring',0);saveState();
+        spawnConfetti();alert('Раскраска сохранена!');
+    }
+}
+function newRound(){
+    state.mathUnlocked=false;state.russianUnlocked=false;
+    state.mathCorrectSession=0;state.russianCorrectSession=0;
+    state.currentMathProblem=0;state.currentRussianCard=0;
+    state.selectedColoringIdx=-1;
+    saveState();showPage('dashboard');
+}
+
+// ============ SHARE ============
+function getShareUrl(){
+    return window.location.href.split('?')[0];
+}
+function getShareText(){
+    const total=state.totalMathSolved+state.totalRussianSolved;
+    return `Я решил ${total} заданий и раскрасил ${state.totalColorings} картинок в приложении "Раскрашка"! Попробуй и ты! ${getShareUrl()}`;
+}
+function shareResult(){
+    const text=getShareText();
+    const url=getShareUrl();
+    // Try native share first
+    if(navigator.share){
+        navigator.share({title:'Раскрашка',text:text,url:url}).catch(()=>{});
+        return;
+    }
+    showShareModal(text,url);
+}
+function showShareModal(text,url){
+    const encoded=encodeURIComponent(text);
+    const encodedUrl=encodeURIComponent(url);
+    const modal=document.createElement('div');
+    modal.style.cssText='position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.5);z-index:2000;display:flex;align-items:center;justify-content:center;';
+    modal.innerHTML=`
+        <div style="background:white;border-radius:20px;padding:32px;max-width:420px;width:90%;text-align:center;">
+            <h3 style="font-size:22px;font-weight:800;color:#333;margin-bottom:16px;">Поделиться результатом</h3>
+            <div class="share-buttons" style="margin-bottom:20px;">
+                <a class="share-btn vk" href="https://vk.com/share.php?url=${encodedUrl}&title=${encoded}" target="_blank" rel="noopener">VK</a>
+                <a class="share-btn tg" href="https://t.me/share/url?url=${encodedUrl}&text=${encoded}" target="_blank" rel="noopener">Telegram</a>
+                <a class="share-btn wa" href="https://wa.me/?text=${encoded}" target="_blank" rel="noopener">WhatsApp</a>
+            </div>
+            <button class="share-btn copy-link" onclick="copyShareLink(this)" style="margin-bottom:16px;">Скопировать ссылку</button>
+            <br><button onclick="this.closest('div[style]').parentElement.remove()" style="background:none;border:none;color:#aaa;font-family:Nunito,sans-serif;font-weight:700;font-size:16px;cursor:pointer;margin-top:8px;">Закрыть</button>
+        </div>`;
+    document.body.appendChild(modal);
+    modal.addEventListener('click',function(e){if(e.target===modal)modal.remove();});
+}
+function copyShareLink(btn){
+    const text=getShareText();
+    navigator.clipboard.writeText(text).then(()=>{btn.textContent='Скопировано!';setTimeout(()=>{btn.textContent='Скопировать ссылку';},2000);}).catch(()=>{});
+}
+
+// ============ PROFILE ============
+function renderProfile(){
+    const total=state.totalMathSolved+state.totalRussianSolved;
+    const mathPct=Math.min(100,state.totalMathSolved>0?Math.round(state.totalMathSolved/(state.level*10)*100):0);
+    const rusPct=Math.min(100,state.totalRussianSolved>0?Math.round(state.totalRussianSolved/(state.level*10)*100):0);
+    const lc='level-'+Math.min(5,state.level);
+
+    let histHtml='';
+    state.history.slice(-12).reverse().forEach(h=>{
+        const ic=h.type==='math'?'math-icon':h.type==='russian'?'russian-icon':'coloring-icon';
+        const em=h.type==='math'?'\u{1F522}':h.type==='russian'?'\u{1F4DA}':'\u{1F3A8}';
+        const lb=h.type==='math'?'Математика':h.type==='russian'?'Русский язык':'Раскраска';
+        histHtml+=`<li class="history-item">
+            <div class="history-icon ${ic}">${em}</div>
+            <div class="history-text"><strong>${lb}</strong><span>${h.date}</span></div>
+            ${h.type!=='coloring'?`<div class="history-result ${h.score>=4?'good':'ok'}">${h.score}/5</div>`:'<div class="history-result good">\u2714</div>'}
+        </li>`;
+    });
+    if(!histHtml) histHtml='<li class="history-item"><div class="history-text"><strong>Пока пусто</strong></div></li>';
+
+    let gallHtml='';
+    state.savedColorings.slice(-6).forEach(svg=>{gallHtml+=`<div class="gallery-item">${svg}</div>`;});
+    if(!gallHtml) gallHtml='<p style="color:#ccc;text-align:center;grid-column:1/-1;">Пока нет раскрасок</p>';
+
+    document.getElementById('profileContent').innerHTML=`
+        <div class="profile-section">
+            <h3>&#128200; Уровень и прогресс</h3>
+            <div style="display:flex;align-items:center;gap:16px;margin-bottom:16px;flex-wrap:wrap;">
+                <span class="level-badge ${lc}">Уровень ${state.level}</span>
+                <span style="color:#888;font-weight:600;">Решено: ${total}</span>
+                <span style="color:#888;font-weight:600;">Класс: ${state.grade}</span>
+                <span style="color:#888;font-weight:600;">Сложность: ${state.difficultyMath}</span>
+            </div>
+            <div class="progress-label"><span>Математика</span><span>${state.totalMathSolved}</span></div>
+            <div class="progress-bar-wrap"><div class="progress-bar-fill math-bar" style="width:${mathPct}%"></div></div>
+            <div class="progress-label"><span>Русский язык</span><span>${state.totalRussianSolved}</span></div>
+            <div class="progress-bar-wrap"><div class="progress-bar-fill russian-bar" style="width:${rusPct}%"></div></div>
+        </div>
+        <div class="share-section">
+            <h3>&#128640; Поделиться с друзьями!</h3>
+            <p style="color:#888;margin-bottom:16px;">Покажи друзьям свои результаты и пригласи их играть!</p>
+            <button class="share-btn copy-link" onclick="shareResult()">Поделиться результатом</button>
+        </div>
+        <div class="profile-section">
+            <h3>&#128203; История занятий</h3>
+            <ul class="history-list">${histHtml}</ul>
+        </div>
+        <div class="profile-section">
+            <h3>&#127912; Галерея раскрасок</h3>
+            <div class="gallery-grid">${gallHtml}</div>
+        </div>
+        <div class="profile-section" style="text-align:center;">
+            <button class="btn-primary" onclick="resetProfile()" style="background:linear-gradient(135deg,#FF6B6B,#FFA552);font-size:15px;padding:12px 28px;">Сбросить профиль</button>
+        </div>
+        <div class="author-footer">Автор: <span class="author-name">Эзыкьян Амелия, 2 «Г»</span></div>`;
+}
+function resetProfile(){
+    if(confirm('Весь прогресс будет потерян!')){localStorage.removeItem('raskrashka_state');location.reload();}
+}
+
+// ============ HELPERS ============
+function addHistory(type,score){
+    const d=new Date();
+    const date=d.toLocaleDateString('ru-RU',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
+    state.history.push({type,score,date});
+    if(state.history.length>50)state.history.shift();
+}
+function spawnConfetti(){
+    const c=document.getElementById('confettiContainer');
+    const cols=['#FF6B9D','#FFD93D','#6BCB77','#4D96FF','#9B72CF','#FF6B6B','#FFA552','#54D4E4'];
+    for(let i=0;i<40;i++){
+        const p=document.createElement('div');p.className='confetti-piece';
+        p.style.left=Math.random()*100+'%';
+        p.style.background=cols[rand(0,cols.length-1)];
+        p.style.borderRadius=Math.random()>0.5?'50%':'2px';
+        p.style.width=rand(8,14)+'px';p.style.height=rand(8,14)+'px';
+        p.style.animationDelay=Math.random()*1.5+'s';
+        p.style.animationDuration=(2+Math.random()*2)+'s';
+        c.appendChild(p);
+    }
+    setTimeout(()=>{c.innerHTML='';},4000);
+}
+
+// BOOT
+loadState();
+</script>
+</body>
+</html>
